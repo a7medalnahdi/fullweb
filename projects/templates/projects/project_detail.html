@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ project.name }} - اسم شركتك{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
+{% endblock %}
+
+{% block content %}
+<section class="project-detail-hero">
+    <div class="project-detail-hero-overlay"></div>
+    <div class="container">
+        <h1 class="project-title">{{ project.name }}: حياة عصرية في قلب {{ project.location }}</h1>
+        <p class="project-location"><i class="fas fa-map-marker-alt"></i> {{ project.location }}</p>
+        <div class="project-hero-actions">
+            <a href="{% url 'projects:list' %}#contact" class="btn hero-btn"><i class="fas fa-phone-alt"></i> استفسر الآن</a> {# رابط لاستفسار عام #}
+            <a href="#gallery-section" class="btn btn-outline hero-btn"><i class="fas fa-images"></i> تصفح الصور</a>
+        </div>
+    </div>
+</section>
+
+<section class="project-detail-content section-spacing">
+    <div class="container">
+        <div class="project-intro-text text-center fade-in">
+            <p class="lead-text">{{ project.description|truncatechars:200 }}</p>
+        </div>
+
+        <div class="project-details-grid">
+            <div class="main-content">
+                <div class="project-overview box-card fade-in">
+                    <h3>نظرة عامة على المشروع</h3>
+                    <p>{{ project.description|safe }}</p> {# |safe يستخدم لعرض HTML إذا كنت تسمح به في الوصف #}
+                    <div class="project-key-facts">
+                        {% if project.num_bedrooms %}<span><i class="fas fa-bed"></i> {{ project.num_bedrooms }} غرفة نوم</span>{% endif %}
+                        {% if project.num_bathrooms %}<span><i class="fas fa-bath"></i> {{ project.num_bathrooms }} حمامات</span>{% endif %}
+                        {% if project.unit_area %}<span><i class="fas fa-ruler-combined"></i> {{ project.unit_area }}</span>{% endif %}
+                    </div>
+                </div>
+
+                <div class="project-features box-card fade-in">
+                    <h3>مميزات المشروع</h3>
+                    <ul>
+                        {% for feature in features %} {# features تأتي من الـ view كقائمة #}
+                        <li><i class="fas fa-check-circle"></i> {{ feature }}</li>
+                        {% empty %}
+                        <li>لا توجد مميزات محددة لهذا المشروع بعد.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <aside class="sidebar-content">
+                <div class="sidebar-card inquiry-card fade-in">
+                    <h3>استفسار سريع</h3>
+                    <p>املأ النموذج وسنتواصل معك قريباً.</p>
+                    <form>
+                        <input type="text" placeholder="الاسم الكريم" required>
+                        <input type="email" placeholder="البريد الإلكتروني" required>
+                        <input type="tel" placeholder="رقم الهاتف" required>
+                        <textarea placeholder="رسالتك (اختياري)"></textarea>
+                        <button type="submit" class="btn btn-block">إرسال الاستفسار <i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+
+                <div class="sidebar-card project-status-card fade-in">
+                    <h3>حالة المشروع</h3>
+                    <p class="status-badge available"><i class="fas fa-circle"></i> {{ project.get_status_display }}</p>
+                    {% if project.price_range %}
+                    <p class="price-range">تبدأ الأسعار من: <span class="price-value">{{ project.price_range }}</span></p>
+                    {% endif %}
+                    <a href="#" class="btn btn-outline btn-block btn-small"><i class="fas fa-download"></i> حمل الكتيب التعريفي</a>
+                </div>
+            </aside>
+        </div> <section id="gallery-section" class="gallery-section box-card fade-in">
+            <h3>معرض الصور والفيديوهات</h3>
+            <div class="gallery-grid">
+                {% if project.main_image %}
+                <a href="{{ project.main_image.url }}" data-lightbox="project-gallery" data-title="{{ project.name }}" class="gallery-item">
+                    <img src="{{ project.main_image.url }}" alt="{{ project.name }}">
+                    <div class="gallery-overlay"><i class="fas fa-search-plus"></i></div>
+                </a>
+                {% endif %}
+
+                {% for img_url in gallery_images %} {# gallery_images تأتي من الـ view كقائمة #}
+                <a href="{{ img_url }}" data-lightbox="project-gallery" data-title="{{ project.name }} - صورة من المعرض" class="gallery-item">
+                    <img src="{{ img_url }}" alt="صورة من معرض المشروع">
+                    <div class="gallery-overlay"><i class="fas fa-search-plus"></i></div>
+                </a>
+                {% endfor %}
+
+                {% if project.video_url %}
+                <a href="{{ project.video_url }}" target="_blank" class="gallery-item video-item">
+                    <img src="{% static 'images/video_placeholder.jpg' %}" alt="معاينة فيديو المشروع"> {# صورة معاينة للفيديو #}
+                    <div class="gallery-overlay"><i class="fas fa-play-circle"></i></div>
+                </a>
+                {% endif %}
+
+                {% if not project.main_image and not gallery_images and not project.video_url %}
+                <p class="text-center">لا توجد صور أو فيديوهات متاحة لهذا المشروع بعد.</p>
+                {% endif %}
+            </div>
+        </section>
+
+        <section id="floor-plans-section" class="floor-plans-section box-card fade-in">
+            <h3>مخططات الطوابق</h3>
+            <p class="section-description">استكشف التصميم الداخلي للوحدات المتاحة والمساحات المختلفة.</p>
+            <div class="floor-plans-tabs">
+                <button class="tab-button active" data-tab="plan-a">نموذج شقة A (2 غرفة)</button>
+                <button class="tab-button" data-tab="plan-b">نموذج شقة B (3 غرف)</button>
+                <button class="tab-button" data-tab="plan-c">نموذج بنتهاوس</button>
+            </div>
+            <div class="floor-plan-content">
+                <div id="plan-a" class="tab-pane active">
+                    <img src="https://via.placeholder.com/800x600/1a425a/F6F6F2?text=Floor+Plan+A" alt="مخطط شقة A" class="floor-plan-image">
+                    <div class="plan-details">
+                        <h4>نموذج شقة A: الراحة والأناقة</h4>
+                        <p>شقة مكونة من غرفتي نوم رئيسية، غرفتي معيشة واسعة، مطبخ مجهز بالكامل، وثلاثة حمامات. مثالية للعائلات الصغيرة أو الأفراد الباحثين عن مساحة عملية وعصرية.</p>
+                        <ul>
+                            <li><i class="fas fa-ruler-combined"></i> المساحة: 150 متر مربع</li>
+                            <li><i class="fas fa-bed"></i> 2 غرفة نوم</li>
+                            <li><i class="fas fa-bath"></i> 3 حمامات</li>
+                            <li><i class="fas fa-car"></i> موقف سيارة واحد</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="plan-b" class="tab-pane">
+                    <img src="https://via.placeholder.com/800x600/2c6a7e/F6F6F2?text=Floor+Plan+B" alt="مخطط شقة B" class="floor-plan-image">
+                    <div class="plan-details">
+                        <h4>نموذج شقة B: للمساحات الواسعة</h4>
+                        <p>شقة بـ 3 غرف نوم، صالون استقبال، غرفة معيشة كبيرة، مطبخ حديث، و 4 حمامات. توفر مساحة كافية للعائلات الكبيرة مع تصميم يضمن الخصوصية والراحة.</p>
+                        <ul>
+                            <li><i class="fas fa-ruler-combined"></i> المساحة: 220 متر مربع</li>
+                            <li><i class="fas fa-bed"></i> 3 غرف نوم</li>
+                            <li><i class="fas fa-bath"></i> 4 حمامات</li>
+                            <li><i class="fas fa-car"></i> موقف سيارتين</li>
+                        </ul>
+                    </div>
+                </div>
+                <div id="plan-c" class="tab-pane">
+                    <img src="https://via.placeholder.com/800x600/3890a5/F6F6F2?text=Floor+Plan+C" alt="مخطط بنتهاوس" class="floor-plan-image">
+                    <div class="plan-details">
+                        <h4>نموذج بنتهاوس: الرفاهية بلا حدود</h4>
+                        <p>وحدة بنتهاوس فاخرة مع إطلالات بانورامية، 4 غرف نوم، صالات متعددة، ومساحة خارجية واسعة (رووف). قمة الرفاهية والتصميم.</p>
+                        <ul>
+                            <li><i class="fas fa-ruler-combined"></i> المساحة: 350 متر مربع + رووف</li>
+                            <li><i class="fas fa-bed"></i> 4 غرف نوم</li>
+                            <li><i class="fas fa-bath"></i> 5+ حمامات</li>
+                            <li><i class="fas fa-car"></i> 3 مواقف سيارات</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="location-map-section" class="location-map-section box-card fade-in">
+            <h3>موقع المشروع على الخريطة</h3>
+            <p class="section-description">استكشف الموقع الاستراتيجي للمشروع وقربه من الخدمات الرئيسية.</p>
+            <div class="map-container">
+                {% if project.map_link %}
+                <iframe src="{{ project.map_link }}" width="100%" height="450" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                {% else %}
+                <p class="text-center">لا يوجد رابط خريطة لهذا المشروع.</p>
+                {% endif %}
+            </div>
+            <div class="nearby-amenities">
+                <h4>المرافق القريبة:</h4>
+                <ul>
+                    <li><i class="fas fa-school"></i> مدارس دولية</li>
+                    <li><i class="fas fa-hospital"></i> مستشفيات وعيادات</li>
+                    <li><i class="fas fa-shopping-bag"></i> مراكز تسوق كبرى</li>
+                    <li><i class="fas fa-mosque"></i> مساجد</li>
+                    <li><i class="fas fa-utensils"></i> مطاعم ومقاهي</li>
+                    <li><i class="fas fa-park"></i> حدائق عامة</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="contact-form-section" class="final-cta box-card fade-in">
+            <div class="text-center">
+                <h3>جاهز لخطوتك التالية؟</h3>
+                <p class="lead-text">لا تفوت فرصة امتلاك وحدتك في مشروع {{ project.name }}. تواصل معنا اليوم لمناقشة التفاصيل أو لترتيب زيارة للمشروع.</p>
+                <a href="{% url 'projects:list' %}#contact" class="btn btn-large"><i class="fas fa-handshake"></i> احجز موعدك الآن</a>
+            </div>
+        </section>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox-plus-jquery.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Smooth Scroll Animation (Intersection Observer)
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const appearOnScroll = new IntersectionObserver(function(
+            entries,
+            appearOnScroll
+        ) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                } else {
+                    entry.target.classList.add('appeared');
+                    appearOnScroll.unobserve(entry.target);
+                }
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+
+        // Floor Plans Tabs Logic
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons and panes
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabPanes.forEach(pane => pane.classList.remove('active'));
+
+                // Add active class to clicked button
+                button.classList.add('active');
+
+                // Show the corresponding tab pane
+                const targetTab = button.dataset.tab;
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Lightbox options (optional, customize as needed)
+        lightbox.option({
+            'resizeDuration': 200,
+            'wrapAround': true
+        });
+    });
+</script>
+{% endblock %}

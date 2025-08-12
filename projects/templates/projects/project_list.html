@@ -1,0 +1,62 @@
+{% extends 'base.html' %} {# هذا السطر يخبر Django أن هذا القالب يمتد من base.html #}
+{% load static %} {# تحميل static tag لاستخدام {% static %} #}
+
+{% block title %}مشاريعنا - اسم شركتك{% endblock %} {# لتغيير عنوان الصفحة في المتصفح #}
+
+{% block content %} {# هنا يبدأ محتوى هذه الصفحة المحدد #}
+<section id="all-projects" class="all-projects-section shape-divider-top">
+    <div class="container">
+        <h2 class="section-heading">محفظة مشاريعنا الشاملة</h2>
+        <p class="lead-text">استكشف مجموعة واسعة من مشاريعنا التي صممت بعناية لتلبية جميع تطلعاتكم.</p>
+        <div class="projects-grid">
+            {% for project in projects %} {# حلقة تكرارية لعرض كل مشروع في قائمة projects #}
+            <div class="project-card fade-in">
+                {% if project.main_image %} {# التحقق إذا كانت هناك صورة رئيسية #}
+                <img src="{{ project.main_image.url }}" alt="{{ project.name }}">
+                {% else %}
+                <img src="{% static 'images/no_image_placeholder.jpg' %}" alt="لا توجد صورة">
+                {% endif %}
+                <div class="project-card-content">
+                    <span class="project-tag">{{ project.get_status_display }}</span> 
+                    <h3>{{ project.name }} <small>{{ project.location }}</small></h3>
+                    <p>{{ project.description|truncatechars:100 }}</p> 
+                    <a href="{% url 'projects:detail' pk=project.pk %}" class="btn-small">عرض التفاصيل <i class="fas fa-chevron-left"></i></a>
+                </div>
+            </div>
+            {% empty %} {# ما يتم عرضه إذا لم تكن هناك مشاريع #}
+            <p class="text-center">لا توجد مشاريع متاحة حالياً.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %} {# نهاية محتوى الصفحة المحدد #}
+
+{% block extra_js %} {# هذا البلوك لإضافة JS خاص بهذه الصفحة #}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const appearOnScroll = new IntersectionObserver(function(
+            entries,
+            appearOnScroll
+        ) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                } else {
+                    entry.target.classList.add('appeared');
+                    appearOnScroll.unobserve(entry.target);
+                }
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    });
+</script>
+{% endblock %}

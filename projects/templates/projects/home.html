@@ -1,0 +1,164 @@
+{% extends 'base.html' %} {# هذا السطر يخبر Django أن هذا القالب يمتد من base.html #}
+{% load static %} {# يجب وضع هذا السطر في أعلى أي قالب يستخدم ملفات static #}
+
+{% block title %}الرئيسية - اسم شركتك للتطوير العقاري{% endblock %} {# لتغيير عنوان الصفحة في المتصفح #}
+
+{% block content %} {# هنا يبدأ محتوى هذه الصفحة المحدد #}
+<section id="hero" class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="container">
+        <h1>مستقبل العقار يبدأ من رؤيتنا</h1>
+        <p>نقدم لك تصاميم معمارية أيقونية ومجتمعات سكنية تلهم الرفاهية والاستدامة.</p>
+        <a href="{% url 'projects:list' %}" class="btn hero-btn">اكتشف مشاريعنا الآن <i class="fas fa-arrow-left"></i></a>
+    </div>
+    <div class="hero-scroll-indicator">
+        <span>استكشف</span>
+        <i class="fas fa-chevron-down"></i>
+    </div>
+</section>
+
+<section id="about-us" class="about-section shape-divider-top">
+    <div class="container">
+        <h2 class="section-heading">قصتنا: حيث تلتقي الرؤية بالواقع</h2>
+        <div class="about-grid">
+            <div class="about-content">
+                <p>تأسست <strong>[اسم شركتك]</strong> على شغف عميق بالتميز العقاري ورؤية واضحة لإعادة تعريف المشهد الحضري. نحن لا نبني مجرد مبانٍ، بل نصمم مساحات تعيش فيها الأحلام وتزدهر فيها المجتمعات.</p>
+                <p>منذ [سنة التأسيس]، التزمنا بأعلى معايير الجودة والابتكار في كل مشروع، مقدمين حلولاً سكنية وتجارية تجمع بين الفخامة، الوظيفية، والاستدامة. نفخر بتقديم مشاريع تتجاوز توقعات عملائنا وتترك بصمة إيجابية في المدن التي نعمل بها.</p>
+                <ul class="about-features">
+                    <li><i class="fas fa-check-circle"></i> تصميمات معمارية فريدة.</li>
+                    <li><i class="fas fa-check-circle"></i> جودة بناء لا تُضاهى.</li>
+                    <li><i class="fas fa-check-circle"></i> مجتمعات سكنية متكاملة.</li>
+                    <li><i class="fas fa-check-circle"></i> حلول عقارية مستدامة.</li>
+                </ul>
+                <a href="{% url 'home' %}#contact" class="btn btn-outline">تواصل مع خبرائنا <i class="fas fa-envelope-open-text"></i></a>
+            </div>
+            <div class="about-image-stack">
+                <img src="{% static 'images/about_arch_1.jpg' %}" alt="صورة معمارية 1" class="about-img img-1">
+                <img src="{% static 'images/about_arch_2.jpg' %}" alt="صورة معمارية 2" class="about-img img-2">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="featured-projects" class="featured-projects-section">
+    <div class="container">
+        <h2 class="section-heading">استثمر في مستقبلك: مشاريعنا الأيقونية</h2>
+        <div class="projects-grid">
+            {% for project in featured_projects %} {# حلقة تكرارية لعرض المشاريع المميزة (التي تم جلبها من الـ view) #}
+            <div class="project-card fade-in">
+                {% if project.main_image %}
+                <img src="{{ project.main_image.url }}" alt="{{ project.name }}">
+                {% else %}
+                <img src="{% static 'images/no_image_placeholder.jpg' %}" alt="لا توجد صورة">
+                {% endif %}
+                <div class="project-card-content">
+                    <span class="project-tag">{{ project.get_status_display }}</span>
+                    <h3>{{ project.name }} <small>{{ project.location }}</small></h3>
+                    <p>{{ project.description|truncatechars:100 }}</p>
+                    <a href="{% url 'projects:detail' pk=project.pk %}" class="btn-small">استكشف المشروع <i class="fas fa-chevron-left"></i></a>
+                </div>
+            </div>
+            {% empty %} {# ما يتم عرضه إذا لم تكن هناك مشاريع مميزة #}
+            <p class="text-center">لا توجد مشاريع مميزة متاحة حالياً.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center" style="margin-top: 70px;">
+            <a href="{% url 'projects:list' %}" class="btn btn-outline btn-large">شاهد محفظة مشاريعنا الكاملة <i class="fas fa-folder-open"></i></a>
+        </div>
+    </div>
+</section>
+
+<section id="why-choose-us" class="why-choose-us-section bg-secondary-gradient">
+    <div class="container">
+        <h2 class="section-heading text-light">لماذا تختار [اسم شركتك]؟</h2>
+        <div class="features-grid">
+            <div class="feature-item fade-in">
+                <i class="fas fa-award feature-icon"></i>
+                <h3>جودة لا تتزعزع</h3>
+                <p>نلتزم بأعلى معايير البناء والتصميم لضمان استدامة وجودة كل مشروع.</p>
+            </div>
+            <div class="feature-item fade-in">
+                <i class="fas fa-lightbulb feature-icon"></i>
+                <h3>ابتكار مستمر</h3>
+                <p>نقدم حلولاً معمارية مبتكرة تتناغم مع أحدث التقنيات والتصاميم العالمية.</p>
+            </div>
+            <div class="feature-item fade-in">
+                <i class="fas fa-users feature-icon"></i>
+                <h3>تركيز على العملاء</h3>
+                <p>نفهم احتياجاتك ونعمل بشفافية لتقديم ما يفوق توقعاتك في كل مرحلة.</p>
+            </div>
+            <div class="feature-item fade-in">
+                <i class="fas fa-leaf feature-icon"></i>
+                <h3>استدامة بيئية</h3>
+                <p>تصميماتنا تأخذ بعين الاعتبار البصمة البيئية، لضمان مستقبل أفضل للجميع.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="contact" class="contact-section shape-divider-bottom">
+    <div class="container">
+        <h2 class="section-heading">تواصل معنا: مستشارونا بانتظارك</h2>
+        <div class="contact-grid">
+            <div class="contact-card fade-in">
+                <i class="fas fa-phone-alt contact-icon"></i>
+                <h3>الهاتف</h3>
+                <p>+966 50 123 4567</p>
+                <p class="small-text">متوفرون ٧ أيام في الأسبوع</p>
+            </div>
+            <div class="contact-card fade-in">
+                <i class="fas fa-envelope contact-icon"></i>
+                <h3>البريد الإلكتروني</h3>
+                <p>info@yourcompany.com</p>
+                <p class="small-text">نرد خلال ٢٤ ساعة عمل</p>
+            </div>
+            <div class="contact-card fade-in">
+                <i class="fas fa-map-marker-alt contact-icon"></i>
+                <h3>الموقع</h3>
+                <p>[عنوان شركتك]</p>
+                <p>[المدينة، المملكة العربية السعودية]</p>
+            </div>
+        </div>
+        <form action="{% url 'projects:submit_inquiry' %}" method="post" style="margin-top: 50px; background-color: white; padding: 40px; border-radius: 15px; box-shadow: var(--shadow-light);">
+            {% csrf_token %}
+            <h3 style="text-align: center; color: var(--primary-color); margin-bottom: 30px; font-size: 2.5rem;">أرسل لنا رسالة</h3>
+            <input type="text" name="name" placeholder="الاسم الكريم" required style="width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1.1rem;">
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required style="width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1.1rem;">
+            <input type="tel" name="phone" placeholder="رقم الهاتف (اختياري)" style="width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1.1rem;">
+            <textarea name="message" placeholder="رسالتك" required style="width: 100%; padding: 15px; margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1.1rem; min-height: 150px; resize: vertical;"></textarea>
+            <input type="hidden" name="project_id" value=""> {# For general inquiries from homepage #}
+            <button type="submit" class="btn btn-large" style="width: 100%;"><i class="fas fa-paper-plane"></i> إرسال الرسالة</button>
+        </form>
+    </div>
+</section>
+{% endblock %} {# نهاية محتوى الصفحة المحدد #}
+
+{% block extra_js %} {# هذا البلوك لإضافة JS خاص بهذه الصفحة #}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const appearOnScroll = new IntersectionObserver(function(
+            entries,
+            appearOnScroll
+        ) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) {
+                    return;
+                } else {
+                    entry.target.classList.add('appeared');
+                    appearOnScroll.unobserve(entry.target);
+                }
+            });
+        }, appearOptions);
+
+        faders.forEach(fader => {
+            appearOnScroll.observe(fader);
+        });
+    });
+</script>
+{% endblock %}
